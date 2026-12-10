@@ -118,3 +118,36 @@ function atualizarMensagem(id, markdownTexto) {
     const chat = document.getElementById("chat");
     chat.scrollTop = chat.scrollHeight;
 }
+
+function adicionarMensagem(texto, tipo) {
+    const chat = document.getElementById("chat");
+    const row = document.createElement("div");
+    // Garante um ID único mesmo em cliques rápidos
+    const id = "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 7);
+    row.id = id;
+    row.className = `msg-row ${tipo}`;
+
+    if (tipo === "user") {
+        row.innerHTML = `<div class="bubble user-bubble">${texto.replace(/\n/g, "<br>")}</div>`;
+    } else {
+        row.innerHTML = `
+      <div class="avatar">✨</div>
+      <div class="bubble bot-bubble">${marked.parse(texto)}</div>`;
+    }
+
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+    return id;
+}
+
+function atualizarMensagem(id, markdownTexto) {
+    const row = document.getElementById(id);
+    if (!row) return; // Evita o erro caso o chat tenha sido limpo antes da resposta chegar
+    const bubble = row.querySelector(".bot-bubble");
+    if (bubble) {
+        bubble.innerHTML = marked.parse(markdownTexto);
+        bubble.querySelectorAll("pre code").forEach((bloco) => hljs.highlightElement(bloco));
+    }
+    const chat = document.getElementById("chat");
+    chat.scrollTop = chat.scrollHeight;
+}
